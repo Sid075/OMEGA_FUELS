@@ -40,15 +40,17 @@ export function Sidebar() {
   const openShiftsCount = shifts.filter((s) => s.status === 'open').length;
   const pendingAlertsCount = movements.filter((m) => m.approvalStatus === 'pending').length;
 
-  const primaryNav: NavItem[] = [
+  const operationsNav: NavItem[] = [
     { label: 'Dashboard', to: '/', icon: LayoutDashboard },
     { label: 'Shift Entry', to: '/shifts', icon: Clock, badge: openShiftsCount || undefined, badgeColor: 'orange' },
     { label: 'Fuel Sales & Prices', to: '/fuel-sales', icon: Fuel },
-    { label: 'Other Products', to: '/other-products', icon: Package },
+  ];
+
+  const ledgersNav: NavItem[] = [
     { label: 'Credit Book', to: '/credit-book', icon: CreditCard },
     { label: 'Fuel Stock & Loads', to: '/fuel-stock', icon: Droplets },
     { label: 'Cash & Bank', to: '/cash-bank', icon: Landmark, badge: pendingAlertsCount || undefined, badgeColor: 'red' },
-    { label: 'Reconciliation', to: '/reconciliation', icon: Scale },
+    { label: 'Other Products', to: '/other-products', icon: Package },
   ];
 
   const reportSubNav = [
@@ -116,49 +118,97 @@ export function Sidebar() {
           )}
         </div>
 
-        {/* Navigation Links */}
-        <nav className="flex-1 space-y-0.5 overflow-y-auto px-2.5 py-3">
-          {primaryNav.map((item) => {
-            const Icon = item.icon;
-            const active =
-              item.to === '/' ? location.pathname === '/' : location.pathname.startsWith(item.to);
-            return (
-              <NavLink
-                key={item.to}
-                to={item.to}
-                onClick={() => isMobile && setMobileOpen(false)}
-                title={isCompact ? item.label : undefined}
-                className={cn(
-                  'group relative flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13px] font-medium transition-colors',
-                  active
-                    ? 'text-[var(--text-primary)]'
-                    : 'text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]'
-                )}
-              >
-                {active && (
-                  <motion.div
-                    layoutId="sidebar-active-pill"
-                    transition={{ type: 'spring', stiffness: 450, damping: 35 }}
-                    className="absolute inset-0 rounded-lg bg-[var(--bg-subtle)] ring-1 ring-[var(--border-subtle)]"
-                  />
-                )}
-                <Icon
-                  className={cn(
-                    'relative z-10 h-4 w-4 shrink-0 transition-colors',
-                    active ? 'text-orange-500' : 'text-[var(--text-muted)] group-hover:text-[var(--text-primary)]'
-                  )}
-                />
-                {!isCompact && (
-                  <>
-                    <span className="relative z-10 truncate">{item.label}</span>
-                    <span className="relative z-10 ml-auto">{renderBadge(item.badge, item.badgeColor)}</span>
-                  </>
-                )}
-              </NavLink>
-            );
-          })}
+        {/* Navigation Links (grouped for low cognitive load) */}
+        <nav className="flex-1 space-y-4 overflow-y-auto px-2.5 py-3">
+          {[
+            { title: 'Operations', items: operationsNav },
+            { title: 'Ledgers & Stock', items: ledgersNav },
+          ].map((group) => (
+            <div key={group.title} className="space-y-0.5">
+              {!isCompact && (
+                <p className="px-2.5 pb-1 text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+                  {group.title}
+                </p>
+              )}
+              {group.items.map((item) => {
+                const Icon = item.icon;
+                const active =
+                  item.to === '/' ? location.pathname === '/' : location.pathname.startsWith(item.to);
+                return (
+                  <NavLink
+                    key={item.to}
+                    to={item.to}
+                    onClick={() => isMobile && setMobileOpen(false)}
+                    title={isCompact ? item.label : undefined}
+                    className={cn(
+                      'group relative flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13px] font-medium transition-colors',
+                      active
+                        ? 'text-[var(--text-primary)]'
+                        : 'text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]'
+                    )}
+                  >
+                    {active && (
+                      <motion.div
+                        layoutId="sidebar-active-pill"
+                        transition={{ type: 'spring', stiffness: 450, damping: 35 }}
+                        className="absolute inset-0 rounded-lg bg-[var(--bg-subtle)] ring-1 ring-[var(--border-subtle)]"
+                      />
+                    )}
+                    <Icon
+                      className={cn(
+                        'relative z-10 h-4 w-4 shrink-0 transition-colors',
+                        active ? 'text-orange-500' : 'text-[var(--text-muted)] group-hover:text-[var(--text-primary)]'
+                      )}
+                    />
+                    {!isCompact && (
+                      <>
+                        <span className="relative z-10 truncate">{item.label}</span>
+                        <span className="relative z-10 ml-auto">{renderBadge(item.badge, item.badgeColor)}</span>
+                      </>
+                    )}
+                  </NavLink>
+                );
+              })}
+            </div>
+          ))}
 
-          {/* Expandable Reports Menu (inspired by Phenomenon UI) */}
+          {/* Audit & Control Group */}
+          <div className="space-y-0.5">
+            {!isCompact && (
+              <p className="px-2.5 pb-1 text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+                Audit & Control
+              </p>
+            )}
+            <NavLink
+              to="/reconciliation"
+              onClick={() => isMobile && setMobileOpen(false)}
+              title={isCompact ? 'Reconciliation' : undefined}
+              className={cn(
+                'group relative flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13px] font-medium transition-colors',
+                location.pathname.startsWith('/reconciliation')
+                  ? 'text-[var(--text-primary)]'
+                  : 'text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]'
+              )}
+            >
+              {location.pathname.startsWith('/reconciliation') && (
+                <motion.div
+                  layoutId="sidebar-active-pill"
+                  transition={{ type: 'spring', stiffness: 450, damping: 35 }}
+                  className="absolute inset-0 rounded-lg bg-[var(--bg-subtle)] ring-1 ring-[var(--border-subtle)]"
+                />
+              )}
+              <Scale
+                className={cn(
+                  'relative z-10 h-4 w-4 shrink-0 transition-colors',
+                  location.pathname.startsWith('/reconciliation')
+                    ? 'text-orange-500'
+                    : 'text-[var(--text-muted)] group-hover:text-[var(--text-primary)]'
+                )}
+              />
+              {!isCompact && <span className="relative z-10 truncate">Reconciliation</span>}
+            </NavLink>
+
+            {/* Expandable Reports Menu */}
           <div className="pt-1">
             <button
               type="button"
@@ -239,6 +289,7 @@ export function Sidebar() {
             />
             {!isCompact && <span className="truncate">Settings & Backups</span>}
           </NavLink>
+          </div>
         </nav>
 
         {/* Role & User Footer */}

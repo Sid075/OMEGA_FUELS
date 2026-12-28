@@ -40,8 +40,28 @@
     font-family: var(--font-sans);
     background-color: var(--bg-canvas);
     color: var(--text-primary);
+    caret-color: var(--accent-brand);
     transition: background-color 200ms ease, color 200ms ease;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+
+  input, select, textarea {
+    transition: border-color 150ms ease, box-shadow 150ms ease;
+  }
+
+  input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: var(--accent-brand);
+    box-shadow: 0 0 0 3px var(--accent-brand-soft);
+  }
+
+  button:focus-visible, a:focus-visible {
+    outline: 2px solid var(--accent-brand);
+    outline-offset: 2px;
   }
 }
 

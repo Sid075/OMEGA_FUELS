@@ -37,10 +37,8 @@ export function KPICard({
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.35, delay, ease: [0.22, 1, 0.36, 1] }}
       whileHover={{ y: -2 }}
+      transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
       className={cn(
         'group relative rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 transition-shadow hover:shadow-md dark:hover:shadow-black/30',
         className

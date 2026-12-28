@@ -659,6 +659,34 @@ export function ShiftsPage() {
                   />
                 </div>
               </div>
+
+              {/* Live Sales vs Collections Balance Check */}
+              {(() => {
+                const accounted = cashCollected + upiCollected + cardCollected + creditGiven;
+                const diff = accounted - totalSales;
+                const balanced = Math.abs(diff) < 1;
+                return (
+                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-[var(--bg-canvas)] px-3.5 py-2 text-xs">
+                    <span className="text-[var(--text-secondary)]">
+                      Accounted Payments:{' '}
+                      <strong className="tabular-nums text-[var(--text-primary)]">{formatINR(accounted)}</strong>
+                    </span>
+                    <span
+                      className={`tabular-nums font-medium ${
+                        balanced
+                          ? 'text-emerald-500'
+                          : diff > 0
+                          ? 'text-sky-500'
+                          : 'text-amber-500'
+                      }`}
+                    >
+                      {balanced
+                        ? 'Matches Recorded Sales'
+                        : `Difference vs. Sales: ${diff > 0 ? '+' : ''}${formatINR(diff)}`}
+                    </span>
+                  </div>
+                );
+              })()}
             </div>
 
             {/* Step 4: Credit Given & Credit Repayments Received */}
