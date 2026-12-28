@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { ArrowRight, Flame, Lock, Mail, Moon, ShieldCheck, Sun, UserCog } from 'lucide-react';
+import { ArrowRight, Lock, Mail, Moon, ShieldCheck, Sun, UserCog } from 'lucide-react';
 import { usePumpStore } from '@/stores/pumpStore';
 import { useThemeStore } from '@/stores/themeStore';
 import type { UserRole } from '@/types';
@@ -35,9 +35,11 @@ export function LoginPage() {
         className="w-full max-w-md rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-7 shadow-xl dark:shadow-black/50"
       >
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-orange-500 to-amber-500 text-white shadow-md shadow-orange-500/25">
-            <Flame className="h-5 w-5" />
-          </div>
+          <img
+            src="/logo.png"
+            alt="OMEGA FUELS"
+            className="h-11 w-11 shrink-0 rounded-full object-cover shadow-md"
+          />
           <div>
             <h1 className="text-lg font-semibold tracking-tight text-[var(--text-primary)]">OMEGA FUELS</h1>
             <p className="text-xs text-[var(--text-muted)]">Petrol Pump Operations & Financial Control</p>

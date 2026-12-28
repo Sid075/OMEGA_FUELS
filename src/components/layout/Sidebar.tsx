@@ -9,7 +9,6 @@ import {
   Clock,
   CreditCard,
   Droplets,
-  Flame,
   Fuel,
   Landmark,
   LayoutDashboard,
@@ -80,9 +79,11 @@ export function Sidebar() {
         {/* Brand Header */}
         <div className="flex h-14 items-center justify-between border-b border-[var(--border-subtle)] px-3.5">
           <div className="flex items-center gap-2.5 overflow-hidden">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-orange-500 to-amber-500 text-white shadow-sm shadow-orange-500/25">
-              <Flame className="h-4.5 w-4.5" />
-            </div>
+            <img
+              src="/logo.png"
+              alt="OMEGA FUELS"
+              className="h-8 w-8 shrink-0 rounded-full object-cover shadow-sm"
+            />
             {!isCompact && (
               <motion.div
                 initial={{ opacity: 0 }}
