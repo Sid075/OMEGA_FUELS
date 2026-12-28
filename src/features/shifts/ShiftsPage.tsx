@@ -42,6 +42,7 @@ export function ShiftsPage() {
     closeShift,
     addNozzleReading,
     addOtherProductSale,
+    addCustomer,
     recordCreditTx,
     recordFuelUsage,
     recordExpense,
@@ -97,11 +98,14 @@ export function ShiftsPage() {
   };
 
   // Step 4: Credit Given & Repayments Received
-  const [creditAction, setCreditAction] = useState<'repayment' | 'issue'>('repayment');
+  const [creditAction, setCreditAction] = useState<'repayment' | 'issue'>('issue');
   const [repayCustId, setRepayCustId] = useState(customers[0]?.id ?? '');
+  const [creditFuel, setCreditFuel] = useState<FuelCode>('DIESEL');
   const [repayAmount, setRepayAmount] = useState('');
   const [repayMode, setRepayMode] = useState<'cash' | 'upi' | 'bank'>('cash');
-  const [repayDesc, setRepayDesc] = useState('');
+  const [showNewCreditPerson, setShowNewCreditPerson] = useState(false);
+  const [newPersonName, setNewPersonName] = useState('');
+  const [newPersonPhone, setNewPersonPhone] = useState('');
 
   // Step 5: Other Product Sale (typed product name)
   const [prodName, setProdName] = useState('');
@@ -250,6 +254,21 @@ export function ShiftsPage() {
     }));
   };
 
+  const handleAddCreditPerson = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newPersonName.trim()) return;
+    const newId = addCustomer({
+      name: newPersonName.trim(),
+      phone: newPersonPhone.trim(),
+      vehicleNumbers: '',
+      creditLimit: 100000,
+    });
+    setRepayCustId(newId);
+    setNewPersonName('');
+    setNewPersonPhone('');
+    setShowNewCreditPerson(false);
+  };
+
   const handleRecordCreditTx = (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedShift || !repayCustId || !repayAmount) return;
@@ -261,16 +280,14 @@ export function ShiftsPage() {
       paymentMode: creditAction === 'repayment' ? repayMode : undefined,
       amount: amt,
       description:
-        repayDesc ||
-        (creditAction === 'issue'
-          ? `Credit issued during ${selectedShift.shiftCode}`
-          : `Shift repayment via ${repayMode.toUpperCase()}`),
+        creditAction === 'issue'
+          ? `${creditFuel === 'PETROL' ? 'Petrol' : 'Diesel'} credit (${selectedShift.shiftCode})`
+          : `Repayment via ${repayMode.toUpperCase()} (${selectedShift.shiftCode})`,
     });
     if (creditAction === 'issue') {
       setPayCredit((prev) => String((Number(prev) || 0) + amt));
     }
     setRepayAmount('');
-    setRepayDesc('');
   };
 
   const handleRecordProduct = (e: React.FormEvent) => {
@@ -691,12 +708,51 @@ export function ShiftsPage() {
 
             {/* Step 4: Credit Given & Credit Repayments Received */}
             <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 space-y-3">
-              <div className="flex items-center gap-2">
-                <CreditCard className="h-4 w-4 text-amber-500" />
-                <h2 className="text-sm font-semibold text-[var(--text-primary)]">
-                  4. Credit Given & Repayments (Updates Credit Book)
-                </h2>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <CreditCard className="h-4 w-4 text-amber-500" />
+                  <h2 className="text-sm font-semibold text-[var(--text-primary)]">
+                    4. Credit Given & Repayments (Updates Credit Book)
+                  </h2>
+                </div>
+                {!isLocked && (
+                  <button
+                    type="button"
+                    onClick={() => setShowNewCreditPerson((v) => !v)}
+                    className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5 py-1 text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]"
+                  >
+                    <Plus className="h-3.5 w-3.5 text-orange-500" />
+                    New Credit Person
+                  </button>
+                )}
               </div>
+
+              {!isLocked && showNewCreditPerson && (
+                <form
+                  onSubmit={handleAddCreditPerson}
+                  className="grid grid-cols-1 gap-2 rounded-lg border border-orange-500/30 bg-[var(--bg-canvas)] p-3 sm:grid-cols-4"
+                >
+                  <input
+                    required
+                    placeholder="Person / Fleet Name"
+                    value={newPersonName}
+                    onChange={(e) => setNewPersonName(e.target.value)}
+                    className="sm:col-span-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs"
+                  />
+                  <input
+                    placeholder="Phone (optional)"
+                    value={newPersonPhone}
+                    onChange={(e) => setNewPersonPhone(e.target.value)}
+                    className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs"
+                  />
+                  <button
+                    type="submit"
+                    className="rounded-lg bg-orange-500 px-3 py-1.5 text-xs font-medium text-white"
+                  >
+                    Add Person
+                  </button>
+                </form>
+              )}
 
               {!isLocked && (
                 <form onSubmit={handleRecordCreditTx} className="grid grid-cols-1 gap-2.5 sm:grid-cols-6">
@@ -705,8 +761,8 @@ export function ShiftsPage() {
                     onChange={(e) => setCreditAction(e.target.value as 'repayment' | 'issue')}
                     className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5 py-2 text-xs"
                   >
-                    <option value="repayment">Repayment Received</option>
                     <option value="issue">Credit Given</option>
+                    <option value="repayment">Repayment Received</option>
                   </select>
                   <select
                     value={repayCustId}
@@ -722,7 +778,16 @@ export function ShiftsPage() {
                       );
                     })}
                   </select>
-                  {creditAction === 'repayment' ? (
+                  {creditAction === 'issue' ? (
+                    <select
+                      value={creditFuel}
+                      onChange={(e) => setCreditFuel(e.target.value as FuelCode)}
+                      className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5 py-2 text-xs"
+                    >
+                      <option value="PETROL">Petrol</option>
+                      <option value="DIESEL">Diesel</option>
+                    </select>
+                  ) : (
                     <select
                       value={repayMode}
                       onChange={(e) => setRepayMode(e.target.value as 'cash' | 'upi' | 'bank')}
@@ -732,13 +797,6 @@ export function ShiftsPage() {
                       <option value="upi">UPI (+Digital)</option>
                       <option value="bank">Bank (+Digital)</option>
                     </select>
-                  ) : (
-                    <input
-                      placeholder="Vehicle / Slip Ref"
-                      value={repayDesc}
-                      onChange={(e) => setRepayDesc(e.target.value)}
-                      className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-2 text-xs"
-                    />
                   )}
                   <input
                     type="number"

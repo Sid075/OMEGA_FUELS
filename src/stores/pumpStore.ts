@@ -91,7 +91,7 @@ interface PumpState {
   }) => void;
 
   // Credit & Chitti
-  addCustomer: (c: Omit<Customer, 'id' | 'isActive'>) => void;
+  addCustomer: (c: Omit<Customer, 'id' | 'isActive'>) => string;
   recordCreditTx: (tx: Omit<CreditTransaction, 'id' | 'recordedBy' | 'txDate'>) => void;
   addChitti: (entry: Omit<ChittiEntry, 'id' | 'status' | 'createdAt' | 'recordedBy'>) => void;
   settleChitti: (id: string, mode: 'cash' | 'upi' | 'bank') => void;
@@ -659,6 +659,7 @@ export const usePumpStore = create<PumpState>((set, get) => ({
     const id = `cust-${uid()}`;
     set((s) => ({ customers: [...s.customers, { ...c, id, isActive: true }] }));
     get().pushToast({ title: 'Customer added to Credit Book', description: c.name, variant: 'success' });
+    return id;
   },
 
   recordCreditTx: (tx) => {
