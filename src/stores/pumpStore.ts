@@ -1,4 +1,11 @@
 import { create } from 'zustand';
+import { isSupabaseConfigured } from '@/lib/supabase';
+import {
+  syncNozzleReadingToSupabase,
+  syncProductSaleToSupabase,
+  syncSalesReportToSupabase,
+  syncShiftToSupabase,
+} from '@/lib/supabaseSync';
 import type {
   AuditLogEntry,
   CashBankMovement,
@@ -16,6 +23,7 @@ import type {
   OtherProduct,
   OtherProductSale,
   ReconciliationPeriod,
+  SavedSalesReport,
   Shift,
   ShiftPaymentBreakdown,
   ShiftType,
@@ -58,6 +66,7 @@ interface PumpState {
   movements: CashBankMovement[];
   reconciliationPeriods: ReconciliationPeriod[];
   auditLog: AuditLogEntry[];
+  savedReports: SavedSalesReport[];
 
   // Auth & UI actions
   loginAs: (role: UserRole, email?: string) => void;
@@ -119,6 +128,11 @@ interface PumpState {
     notes?: string;
     closePeriod: boolean;
   }) => void;
+
+  // Reports
+  saveCustomSalesReport: (
+    input: Omit<SavedSalesReport, 'id' | 'syncedToSupabase' | 'createdBy' | 'createdAt'>
+  ) => Promise<SavedSalesReport>;
 }
 
 const initialEmployees: Employee[] = [
@@ -433,6 +447,7 @@ export const usePumpStore = create<PumpState>((set, get) => ({
   movements: USE_SAMPLE_DATA ? initialMovements : [],
   reconciliationPeriods: USE_SAMPLE_DATA ? initialReconPeriods : cleanReconPeriods,
   auditLog: USE_SAMPLE_DATA ? initialAuditLog : [],
+  savedReports: [],
 
   loginAs: (role, email) => {
     const profile: UserProfile =
@@ -576,6 +591,7 @@ export const usePumpStore = create<PumpState>((set, get) => ({
         ...s.auditLog,
       ],
     }));
+    void syncShiftToSupabase(newShift);
     get().pushToast({ title: 'Shift opened', description: code, variant: 'success' });
     return id;
   },
@@ -606,6 +622,8 @@ export const usePumpStore = create<PumpState>((set, get) => ({
         ...s.auditLog,
       ],
     }));
+    const updated = get().shifts.find((sh) => sh.id === shiftId);
+    if (updated) void syncShiftToSupabase(updated);
     get().pushToast({ title: 'Shift progress saved', variant: 'success' });
   },
 
@@ -630,6 +648,8 @@ export const usePumpStore = create<PumpState>((set, get) => ({
         ...s.auditLog,
       ],
     }));
+    const closed = get().shifts.find((sh) => sh.id === shiftId);
+    if (closed) void syncShiftToSupabase(closed);
     get().pushToast({ title: 'Shift closed & locked', variant: 'success' });
   },
 
@@ -684,6 +704,7 @@ export const usePumpStore = create<PumpState>((set, get) => ({
         ...s.auditLog,
       ],
     }));
+    void syncNozzleReadingToSupabase(reading);
     state.pushToast({
       title: `Nozzle ${nozzle.code} reading saved`,
       description: `Net ${netLitres.toFixed(2)} L recorded`,
@@ -722,6 +743,8 @@ export const usePumpStore = create<PumpState>((set, get) => ({
           )
         : s.otherProducts,
     }));
+    const latestSale = get().otherProductSales[0];
+    if (latestSale) void syncProductSaleToSupabase(latestSale);
     state.pushToast({ title: 'Product sale recorded', description: `${quantity} × ${resolvedName}`, variant: 'success' });
   },
 
@@ -971,6 +994,47 @@ export const usePumpStore = create<PumpState>((set, get) => ({
       title: closePeriod ? 'Reconciliation period closed' : 'Actual balances updated',
       variant: 'success',
     });
+  },
+
+  saveCustomSalesReport: async (input) => {
+    const id = `rep-${uid()}`;
+    const now = new Date().toISOString();
+    const by = get().currentUser?.fullName || 'Owner';
+    const draft: SavedSalesReport = {
+      ...input,
+      id,
+      syncedToSupabase: false,
+      createdBy: by,
+      createdAt: now,
+    };
+
+    const synced = await syncSalesReportToSupabase(draft);
+    const saved: SavedSalesReport = { ...draft, syncedToSupabase: synced };
+
+    set((s) => ({
+      savedReports: [saved, ...s.savedReports],
+      auditLog: [
+        {
+          id: `aud-${uid()}`,
+          tableName: 'sales_reports',
+          recordId: id,
+          action: 'INSERT',
+          summary: `Saved custom sales report "${saved.reportName}" (${saved.startDate} to ${saved.endDate}) — ₹${saved.totalRevenue.toFixed(2)}`,
+          performedBy: by,
+          performedAt: now,
+        },
+        ...s.auditLog,
+      ],
+    }));
+
+    get().pushToast({
+      title: synced ? 'Sales report saved to Supabase' : 'Sales report saved locally',
+      description: isSupabaseConfigured && !synced
+        ? 'Check Supabase connection or RLS auth session'
+        : `${saved.reportName} (${saved.startDate} → ${saved.endDate})`,
+      variant: 'success',
+    });
+    return saved;
   },
 }));
 

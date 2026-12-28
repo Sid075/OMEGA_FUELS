@@ -242,3 +242,22 @@ export interface AuditLogEntry {
   performedBy: string;
   performedAt: string;
 }
+
+export interface SavedSalesReport {
+  id: string;
+  reportName: string;
+  startDate: string;
+  endDate: string;
+  fuelFilter: 'all' | 'PETROL' | 'DIESEL' | 'OTHER';
+  paymentFilter: 'all' | 'cash' | 'upi' | 'card' | 'credit';
+  shiftSlotFilter: 'all' | 'Morning' | 'Evening' | 'Night';
+  totalPetrolLitres: number;
+  totalDieselLitres: number;
+  totalFuelSales: number;
+  totalProductSales: number;
+  totalRevenue: number;
+  shiftsIncluded: number;
+  syncedToSupabase: boolean;
+  createdBy: string;
+  createdAt: string;
+}
