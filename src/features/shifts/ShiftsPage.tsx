@@ -449,6 +449,16 @@ export function ShiftsPage() {
         </motion.form>
       )}
 
+      {!selectedShift && (
+        <div className="card-surface rounded-xl p-10 text-center">
+          <Clock className="mx-auto h-8 w-8 text-orange-500" />
+          <h2 className="mt-3 text-sm font-semibold text-[var(--text-primary)]">No shifts recorded yet</h2>
+          <p className="mt-1 text-xs text-[var(--text-muted)]">
+            Click <strong>Open New Shift</strong> above to start your first shift entry.
+          </p>
+        </div>
+      )}
+
       {selectedShift && (
         <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
           {/* Left 8 Columns: Steps 1 to 8 */}

@@ -383,35 +383,56 @@ const initialAuditLog: AuditLogEntry[] = [
   { id: 'aud-3', tableName: 'cash_bank_movements', recordId: 'mov-2', action: 'INSERT', summary: 'Owner cash collection ₹85,000 by Arjun Mehta', performedBy: 'Deepak Nair', performedAt: '2026-11-28T21:45:00+05:30' },
 ];
 
+const USE_SAMPLE_DATA = import.meta.env.DEV && import.meta.env.VITE_CLEAN_START !== 'true';
+
+const cleanNozzles: Nozzle[] = [
+  { id: 'noz-p1', code: 'P-01', fuelCode: 'PETROL', currentMeter: 0, isActive: true },
+  { id: 'noz-d1', code: 'D-01', fuelCode: 'DIESEL', currentMeter: 0, isActive: true },
+];
+
+const cleanReconPeriods: ReconciliationPeriod[] = [
+  {
+    id: 'rec-initial',
+    periodLabel: 'Initial Audit Period',
+    openedAt: new Date().toISOString(),
+    openingCash: 0,
+    openingBank: 0,
+    openingPetrolLitres: 0,
+    openingDieselLitres: 0,
+    status: 'open',
+    notes: '',
+  },
+];
+
 export const usePumpStore = create<PumpState>((set, get) => ({
   currentUser: {
     id: 'usr-admin',
-    email: 'arjun@omegafuels.in',
-    fullName: 'Arjun Mehta',
+    email: 'owner@omegafuels.in',
+    fullName: USE_SAMPLE_DATA ? 'Arjun Mehta' : 'Station Owner',
     role: 'admin',
-    avatarInitials: 'AM',
+    avatarInitials: USE_SAMPLE_DATA ? 'AM' : 'OF',
   },
   toasts: [],
 
-  employees: initialEmployees,
-  fuelPrices: initialPrices,
-  nozzles: initialNozzles,
-  shifts: initialShifts,
-  nozzleReadings: initialReadings,
-  otherProducts: initialOtherProducts,
-  otherProductSales: initialOtherProductSales,
-  customers: initialCustomers,
-  creditTransactions: initialCreditTx,
-  chittiEntries: initialChitti,
+  employees: USE_SAMPLE_DATA ? initialEmployees : [],
+  fuelPrices: USE_SAMPLE_DATA ? initialPrices : [],
+  nozzles: USE_SAMPLE_DATA ? initialNozzles : cleanNozzles,
+  shifts: USE_SAMPLE_DATA ? initialShifts : [],
+  nozzleReadings: USE_SAMPLE_DATA ? initialReadings : [],
+  otherProducts: USE_SAMPLE_DATA ? initialOtherProducts : [],
+  otherProductSales: USE_SAMPLE_DATA ? initialOtherProductSales : [],
+  customers: USE_SAMPLE_DATA ? initialCustomers : [],
+  creditTransactions: USE_SAMPLE_DATA ? initialCreditTx : [],
+  chittiEntries: USE_SAMPLE_DATA ? initialChitti : [],
   suppliers: initialSuppliers,
-  deliveries: initialDeliveries,
-  supplierPayments: initialSupplierPayments,
-  fuelUsage: initialFuelUsage,
-  tankMeasurements: initialTankMeasurements,
-  expenses: initialExpenses,
-  movements: initialMovements,
-  reconciliationPeriods: initialReconPeriods,
-  auditLog: initialAuditLog,
+  deliveries: USE_SAMPLE_DATA ? initialDeliveries : [],
+  supplierPayments: USE_SAMPLE_DATA ? initialSupplierPayments : [],
+  fuelUsage: USE_SAMPLE_DATA ? initialFuelUsage : [],
+  tankMeasurements: USE_SAMPLE_DATA ? initialTankMeasurements : [],
+  expenses: USE_SAMPLE_DATA ? initialExpenses : [],
+  movements: USE_SAMPLE_DATA ? initialMovements : [],
+  reconciliationPeriods: USE_SAMPLE_DATA ? initialReconPeriods : cleanReconPeriods,
+  auditLog: USE_SAMPLE_DATA ? initialAuditLog : [],
 
   loginAs: (role, email) => {
     const profile: UserProfile =
