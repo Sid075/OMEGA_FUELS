@@ -109,6 +109,7 @@ interface PumpState {
   updateMovementStatus: (id: string, status: 'approved' | 'flagged') => void;
 
   // Reconciliation
+  createReconciliationPeriod: (periodLabel: string) => string;
   submitReconciliationActuals: (input: {
     periodId: string;
     actualCash: number;
@@ -325,6 +326,54 @@ const initialReconPeriods: ReconciliationPeriod[] = [
     actualDieselLitres: 17420,
     status: 'investigating',
     notes: 'Awaiting owner review on ₹12,000 pending withdrawal & 35L petrol dip variance.',
+  },
+  {
+    id: 'rec-prev-1',
+    periodLabel: 'Week 47 Cycle (18 Nov – 26 Nov)',
+    openedAt: '2026-11-18T06:00:00+05:30',
+    closedAt: '2026-11-26T22:00:00+05:30',
+    openingCash: 38000,
+    openingBank: 1620000,
+    openingPetrolLitres: 8400,
+    openingDieselLitres: 11500,
+    actualCash: 45000,
+    actualBank: 1850000,
+    actualPetrolLitres: 9850,
+    actualDieselLitres: 13200,
+    status: 'closed',
+    notes: 'Verified and closed with ₹0 cash variance.',
+  },
+  {
+    id: 'rec-prev-2',
+    periodLabel: 'October Month-End Audit (Oct 2026)',
+    openedAt: '2026-10-01T06:00:00+05:30',
+    closedAt: '2026-10-31T22:00:00+05:30',
+    openingCash: 41000,
+    openingBank: 1410000,
+    openingPetrolLitres: 10200,
+    openingDieselLitres: 14800,
+    actualCash: 38000,
+    actualBank: 1620000,
+    actualPetrolLitres: 8400,
+    actualDieselLitres: 11500,
+    status: 'closed',
+    notes: 'Monthly audit signed off by Owner.',
+  },
+  {
+    id: 'rec-prev-3',
+    periodLabel: 'September Month-End Audit (Sep 2026)',
+    openedAt: '2026-09-01T06:00:00+05:30',
+    closedAt: '2026-09-30T22:00:00+05:30',
+    openingCash: 35000,
+    openingBank: 1290000,
+    openingPetrolLitres: 9100,
+    openingDieselLitres: 12900,
+    actualCash: 41000,
+    actualBank: 1410000,
+    actualPetrolLitres: 10200,
+    actualDieselLitres: 14800,
+    status: 'closed',
+    notes: 'Minor 12L evaporation allowance noted.',
   },
 ];
 
@@ -843,6 +892,41 @@ export const usePumpStore = create<PumpState>((set, get) => ({
     set((s) => ({
       movements: s.movements.map((m) => (m.id === id ? { ...m, approvalStatus: status } : m)),
     })),
+
+  createReconciliationPeriod: (periodLabel) => {
+    const state = get();
+    const prev = state.reconciliationPeriods[0];
+    const id = `rec-${uid()}`;
+    const now = new Date().toISOString();
+    const newPeriod: ReconciliationPeriod = {
+      id,
+      periodLabel: periodLabel.trim() || `Audit ${new Date().toLocaleDateString('en-IN')}`,
+      openedAt: now,
+      openingCash: prev?.actualCash ?? prev?.openingCash ?? 0,
+      openingBank: prev?.actualBank ?? prev?.openingBank ?? 0,
+      openingPetrolLitres: prev?.actualPetrolLitres ?? prev?.openingPetrolLitres ?? 0,
+      openingDieselLitres: prev?.actualDieselLitres ?? prev?.openingDieselLitres ?? 0,
+      status: 'open',
+      notes: 'Periodic reconciliation started',
+    };
+    set((s) => ({
+      reconciliationPeriods: [newPeriod, ...s.reconciliationPeriods],
+      auditLog: [
+        {
+          id: `aud-${uid()}`,
+          tableName: 'reconciliation_periods',
+          recordId: id,
+          action: 'INSERT',
+          summary: `Started new reconciliation period: ${newPeriod.periodLabel}`,
+          performedBy: s.currentUser?.fullName || 'Admin',
+          performedAt: now,
+        },
+        ...s.auditLog,
+      ],
+    }));
+    get().pushToast({ title: 'New reconciliation period started', description: newPeriod.periodLabel, variant: 'success' });
+    return id;
+  },
 
   submitReconciliationActuals: ({ periodId, actualCash, actualBank, actualPetrolLitres, actualDieselLitres, notes, closePeriod }) => {
     const now = new Date().toISOString();
