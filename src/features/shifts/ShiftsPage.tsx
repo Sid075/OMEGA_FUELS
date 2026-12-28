@@ -339,7 +339,7 @@ export function ShiftsPage() {
             Centralized Shift Entry
           </h1>
           <p className="text-xs text-[var(--text-muted)]">
-            Record readings, collections, credit repayments, product sales, Chitti, usage & expenses in one place
+            Enter the employee&apos;s end-of-shift machine readings, cash, UPI &amp; swipe collections so the owner can verify remotely
           </p>
         </div>
 
@@ -1056,11 +1056,40 @@ export function ShiftsPage() {
             <div className="sticky top-20 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 space-y-4">
               <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-3">
                 <div>
-                  <h2 className="text-sm font-semibold text-[var(--text-primary)]">9. Shift Summary</h2>
-                  <p className="text-[11px] text-[var(--text-muted)]">Live accounting breakdown</p>
+                  <h2 className="text-sm font-semibold text-[var(--text-primary)]">9. Digital Shift Slip</h2>
+                  <p className="text-[11px] text-[var(--text-muted)]">Owner verification summary</p>
                 </div>
                 <Landmark className="h-4 w-4 text-orange-500" />
               </div>
+
+              {/* Owner Slip Verification Status */}
+              {(() => {
+                const accounted = cashCollected + upiCollected + cardCollected + creditGiven;
+                const diff = accounted - totalSales;
+                const balanced = Math.abs(diff) < 1;
+                return (
+                  <div
+                    className={`rounded-lg border px-3 py-2.5 text-xs ${
+                      balanced
+                        ? 'border-emerald-500/30 bg-emerald-500/8'
+                        : 'border-amber-500/30 bg-amber-500/8'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="font-medium text-[var(--text-secondary)]">Slip Verification</span>
+                      <StatusBadge
+                        variant={balanced ? 'approved' : 'pending'}
+                        label={balanced ? 'Balanced' : diff > 0 ? 'Excess' : 'Short'}
+                      />
+                    </div>
+                    <p className="mt-1 tabular-nums text-[11px] text-[var(--text-muted)]">
+                      {balanced
+                        ? 'Collections match recorded machine & product sales.'
+                        : `Variance vs. sales: ${diff > 0 ? '+' : ''}${formatINR(diff)}`}
+                    </p>
+                  </div>
+                );
+              })()}
 
               <div className="space-y-2 text-xs">
                 <div className="flex justify-between">
@@ -1184,6 +1213,7 @@ export function ShiftsPage() {
               <tr>
                 <th className="px-4 py-3 font-medium">Shift Code</th>
                 <th className="px-4 py-3 font-medium">Date & Slot</th>
+                <th className="px-4 py-3 font-medium">Staff</th>
                 <th className="px-4 py-3 font-medium text-right">Cash</th>
                 <th className="px-4 py-3 font-medium text-right">UPI + Card</th>
                 <th className="px-4 py-3 font-medium text-right">Credit</th>
@@ -1192,7 +1222,12 @@ export function ShiftsPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-[var(--border-subtle)]">
-              {shifts.map((sh) => (
+              {shifts.map((sh) => {
+                const staffNames = sh.assignedEmployeeIds
+                  .map((id) => employees.find((e) => e.id === id)?.name.split(' ')[0])
+                  .filter(Boolean)
+                  .join(', ');
+                return (
                 <tr
                   key={sh.id}
                   onClick={() => setSelectedShiftId(sh.id)}
@@ -1204,13 +1239,15 @@ export function ShiftsPage() {
                   <td className="px-4 py-3 text-[var(--text-secondary)]">
                     {formatDateDDMMYYYY(sh.shiftDate)} • {sh.shiftType}
                   </td>
+                  <td className="px-4 py-3 text-[var(--text-muted)]">{staffNames || '—'}</td>
                   <td className="px-4 py-3 text-right tabular-nums text-emerald-500">{formatINR(sh.payments.cash, false)}</td>
                   <td className="px-4 py-3 text-right tabular-nums">{formatINR(sh.payments.upi + sh.payments.card, false)}</td>
                   <td className="px-4 py-3 text-right tabular-nums text-amber-500">{formatINR(sh.payments.credit, false)}</td>
                   <td className="px-4 py-3 text-right tabular-nums text-rose-500">{formatINR(sh.payments.chitti, false)}</td>
                   <td className="px-4 py-3"><StatusBadge variant={sh.status} /></td>
                 </tr>
-              ))}
+                );
+              })}
             </tbody>
           </table>
         </div>
