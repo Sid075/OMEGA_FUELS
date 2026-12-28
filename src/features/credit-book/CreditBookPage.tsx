@@ -214,7 +214,7 @@ export function CreditBookPage() {
                       initial={{ height: 0, opacity: 0 }}
                       animate={{ height: 'auto', opacity: 1 }}
                       exit={{ height: 0, opacity: 0 }}
-                      transition={{ duration: 0.22 }}
+                      transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}
                       className="overflow-hidden border-t border-[var(--border-subtle)] bg-[var(--bg-canvas)]/70"
                     >
                       <div className="px-10 py-3 space-y-2">

@@ -343,8 +343,8 @@ export function Sidebar() {
       {/* Desktop Sidebar */}
       <motion.aside
         animate={{ width: collapsed ? 68 : 248 }}
-        transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-        className="hidden h-screen shrink-0 lg:block"
+        transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}
+        className="hidden h-dvh shrink-0 lg:block"
       >
         {sidebarContent(false)}
       </motion.aside>
@@ -357,15 +357,16 @@ export function Sidebar() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
+              transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}
               onClick={() => setMobileOpen(false)}
               className="fixed inset-0 z-40 bg-black/50 backdrop-blur-xs lg:hidden"
             />
             <motion.aside
-              initial={{ x: -260 }}
+              initial={{ x: '-100%' }}
               animate={{ x: 0 }}
-              exit={{ x: -260 }}
-              transition={{ type: 'spring', stiffness: 360, damping: 32 }}
-              className="fixed inset-y-0 left-0 z-50 w-64 lg:hidden"
+              exit={{ x: '-100%' }}
+              transition={{ duration: 0.28, ease: [0.32, 0.72, 0, 1] }}
+              className="fixed inset-y-0 left-0 z-50 h-dvh w-64 lg:hidden"
             >
               {sidebarContent(true)}
             </motion.aside>

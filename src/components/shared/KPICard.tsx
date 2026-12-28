@@ -1,5 +1,4 @@
 import { useState, type ReactNode } from 'react';
-import { motion } from 'framer-motion';
 import { Check, Copy } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { AnimatedNumber } from './AnimatedNumber';
@@ -23,7 +22,6 @@ export function KPICard({
   subtitle,
   trend,
   icon,
-  delay = 0,
   copyable = false,
   className,
 }: KPICardProps) {
@@ -36,11 +34,9 @@ export function KPICard({
   };
 
   return (
-    <motion.div
-      whileHover={{ y: -2 }}
-      transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
+    <div
       className={cn(
-        'group relative rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 transition-shadow hover:shadow-md dark:hover:shadow-black/30',
+        'group card-surface card-surface-interactive relative rounded-xl p-5',
         className
       )}
     >
@@ -51,8 +47,9 @@ export function KPICard({
             <button
               type="button"
               onClick={handleCopy}
-              title="Copy value"
-              className="rounded-md p-1 opacity-0 transition-opacity hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)] group-hover:opacity-100"
+              title={copied ? 'Copied' : 'Copy value'}
+              aria-label={copied ? 'Copied value' : 'Copy value'}
+              className="rounded-md p-1 opacity-100 transition-opacity hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)] sm:opacity-0 sm:group-hover:opacity-100"
             >
               {copied ? <Check className="h-3.5 w-3.5 text-emerald-500" /> : <Copy className="h-3.5 w-3.5" />}
             </button>
@@ -61,7 +58,7 @@ export function KPICard({
         </div>
       </div>
 
-      <div className="mt-2.5 flex items-baseline gap-2.5">
+      <div className="mt-2.5 flex flex-wrap items-baseline gap-2">
         <AnimatedNumber
           value={value}
           formatter={formatter}
@@ -82,6 +79,6 @@ export function KPICard({
       </div>
 
       {subtitle && <p className="mt-1.5 text-xs text-[var(--text-muted)]">{subtitle}</p>}
-    </motion.div>
+    </div>
   );
 }

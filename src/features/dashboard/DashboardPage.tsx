@@ -177,12 +177,7 @@ export function DashboardPage() {
           </div>
 
           {/* Phenomenon-style Sales & Collection Overview Card with Stacked Pipeline Bar */}
-          <motion.div
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.35, delay: 0.15 }}
-            className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5"
-          >
+          <div className="card-surface rounded-xl p-5">
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div>
                 <h2 className="text-sm font-semibold text-[var(--text-primary)]">Collections & Sales Overview</h2>
@@ -238,23 +233,18 @@ export function DashboardPage() {
                   key={seg.label}
                   initial={{ width: 0 }}
                   animate={{ width: `${(seg.amount / totalPipeline) * 100}%` }}
-                  transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+                  transition={{ duration: 0.5, ease: [0.23, 1, 0.32, 1] }}
                   style={{ backgroundColor: seg.color }}
                   title={`${seg.label}: ${formatINR(seg.amount)}`}
                   className="h-full border-r border-[var(--bg-surface)] last:border-r-0"
                 />
               ))}
             </div>
-          </motion.div>
+          </div>
 
           {/* Dual Charts Row (matching Inspiration #1) */}
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            <motion.div
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.35, delay: 0.2 }}
-              className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5"
-            >
+            <div className="card-surface rounded-xl p-5">
               <div className="mb-3 flex items-center justify-between">
                 <div>
                   <h3 className="text-sm font-semibold text-[var(--text-primary)]">Fuel Stock Position</h3>
@@ -285,14 +275,9 @@ export function DashboardPage() {
                   </BarChart>
                 </ResponsiveContainer>
               </div>
-            </motion.div>
+            </div>
 
-            <motion.div
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.35, delay: 0.25 }}
-              className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5"
-            >
+            <div className="card-surface rounded-xl p-5">
               <div className="mb-3 flex items-center justify-between">
                 <div>
                   <h3 className="text-sm font-semibold text-[var(--text-primary)]">Receivables & Payables</h3>
@@ -328,16 +313,11 @@ export function DashboardPage() {
                   </BarChart>
                 </ResponsiveContainer>
               </div>
-            </motion.div>
+            </div>
           </div>
 
           {/* Shift Cash Flow Chart (matching bottom chart in Inspiration #1) */}
-          <motion.div
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.35, delay: 0.3 }}
-            className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5"
-          >
+          <div className="card-surface rounded-xl p-5">
             <div className="mb-3 flex items-center justify-between">
               <div>
                 <h3 className="text-sm font-semibold text-[var(--text-primary)]">Shift-wise Cash & Digital Flow</h3>
@@ -371,16 +351,11 @@ export function DashboardPage() {
                 </BarChart>
               </ResponsiveContainer>
             </div>
-          </motion.div>
+          </div>
         </div>
 
         {/* Right Panel: Follow-up Today / Operational Queue (matching Inspiration #1) */}
-        <motion.div
-          initial={{ opacity: 0, x: 12 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.35, delay: 0.2 }}
-          className="space-y-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 xl:col-span-4"
-        >
+        <div className="card-surface space-y-3 rounded-xl p-5 xl:col-span-4">
           <div className="flex items-center justify-between">
             <div>
               <h2 className="text-sm font-semibold text-[var(--text-primary)]">Follow-up Today</h2>
@@ -467,7 +442,7 @@ export function DashboardPage() {
               </Link>
             )}
           </div>
-        </motion.div>
+        </div>
       </div>
     </div>
   );

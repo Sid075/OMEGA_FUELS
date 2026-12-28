@@ -9,31 +9,50 @@
 
 @layer base {
   :root {
-    --bg-canvas: #f8f9fb;
+    /* Refined Light Mode Financial Palette */
+    --bg-canvas: #f5f6f8;
     --bg-surface: #ffffff;
-    --bg-surface-hover: #f3f4f6;
-    --bg-subtle: #f1f3f5;
-    --border-subtle: #e5e7eb;
-    --border-strong: #d1d5db;
-    --text-primary: #111827;
-    --text-secondary: #4b5563;
-    --text-muted: #6b7280;
-    --accent-brand: #f97316;
-    --accent-brand-soft: rgba(249, 115, 22, 0.1);
+    --bg-surface-hover: #f8fafc;
+    --bg-subtle: #eef1f5;
+    --border-subtle: #e2e6ed;
+    --border-strong: #cbd2de;
+    --text-primary: #0f172a;
+    --text-secondary: #475569;
+    --text-muted: #64748b;
+    --accent-brand: #ea580c;
+    --accent-brand-hover: #c2410c;
+    --accent-brand-soft: rgba(234, 88, 12, 0.12);
+
+    /* Emil Kowalski Motion Tokens */
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+    --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+    --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 1px 1px rgba(15, 23, 42, 0.02);
+    --shadow-card-hover: 0 6px 18px -4px rgba(15, 23, 42, 0.08), 0 2px 6px -2px rgba(15, 23, 42, 0.04);
   }
 
   .dark {
-    --bg-canvas: #0d0e12;
-    --bg-surface: #15161c;
-    --bg-surface-hover: #1c1e26;
-    --bg-subtle: #1e2028;
-    --border-subtle: #242630;
-    --border-strong: #323542;
-    --text-primary: #f4f4f6;
-    --text-secondary: #a1a1aa;
-    --text-muted: #71717a;
+    /* Refined Dark Mode Financial Palette */
+    --bg-canvas: #0b0d11;
+    --bg-surface: #13161c;
+    --bg-surface-hover: #191d25;
+    --bg-subtle: #1c2029;
+    --border-subtle: #252a35;
+    --border-strong: #343b4a;
+    --text-primary: #f1f5f9;
+    --text-secondary: #94a3b8;
+    --text-muted: #64748b;
     --accent-brand: #f97316;
-    --accent-brand-soft: rgba(249, 115, 22, 0.14);
+    --accent-brand-hover: #ea580c;
+    --accent-brand-soft: rgba(249, 115, 22, 0.15);
+
+    --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.25);
+    --shadow-card-hover: 0 8px 22px -6px rgba(0, 0, 0, 0.45);
+  }
+
+  html,
+  body {
+    overscroll-behavior: none;
   }
 
   body {
@@ -41,33 +60,89 @@
     background-color: var(--bg-canvas);
     color: var(--text-primary);
     caret-color: var(--accent-brand);
-    transition: background-color 200ms ease, color 200ms ease;
+    transition: background-color 180ms var(--ease-out), color 180ms var(--ease-out);
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   }
 
-  h1, h2, h3 {
+  h1,
+  h2,
+  h3 {
     text-wrap: balance;
   }
 
-  input, select, textarea {
-    transition: border-color 150ms ease, box-shadow 150ms ease;
+  button,
+  a,
+  select,
+  input {
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
   }
 
-  input:focus, select:focus, textarea:focus {
+  button {
+    user-select: none;
+  }
+
+  button:not(:disabled) {
+    transition:
+      transform 120ms var(--ease-out),
+      background-color 150ms ease,
+      border-color 150ms ease,
+      color 150ms ease,
+      opacity 150ms ease;
+  }
+
+  button:not(:disabled):active {
+    transform: scale(0.98);
+  }
+
+  input,
+  select,
+  textarea {
+    transition: border-color 150ms var(--ease-out), box-shadow 150ms var(--ease-out);
+  }
+
+  input:focus,
+  select:focus,
+  textarea:focus {
     outline: none;
     border-color: var(--accent-brand);
     box-shadow: 0 0 0 3px var(--accent-brand-soft);
   }
 
-  button:focus-visible, a:focus-visible {
+  button:focus-visible,
+  a:focus-visible {
     outline: 2px solid var(--accent-brand);
     outline-offset: 2px;
+  }
+
+  /* Prevent iOS Safari zoom on narrow screens without disabling user zoom */
+  @media (max-width: 640px) {
+    input,
+    select,
+    textarea {
+      font-size: 16px;
+    }
   }
 }
 
 /* Tabular numbers for financial accuracy */
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+/* Card surface utility with capability-gated hover */
+.card-surface {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-card);
+  transition: box-shadow 180ms var(--ease-out), border-color 180ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .card-surface-interactive:hover {
+    box-shadow: var(--shadow-card-hover);
+    border-color: var(--border-strong);
+  }
 }
 
 /* Custom sleek scrollbars */
@@ -108,4 +183,15 @@
   );
   background-size: 200% 100%;
   animation: shimmer 1.6s infinite;
+}
+
+/* Respect reduced motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

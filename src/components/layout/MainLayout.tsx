@@ -1,5 +1,5 @@
 import { Outlet, useLocation } from 'react-router-dom';
-import { AnimatePresence, motion } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { Sidebar } from './Sidebar';
 import { TopBar } from './TopBar';
 import { ToastContainer } from '@/components/shared/ToastContainer';
@@ -8,7 +8,7 @@ export function MainLayout() {
   const location = useLocation();
 
   return (
-    <div className="flex h-screen w-full overflow-hidden bg-[var(--bg-canvas)] text-[var(--text-primary)]">
+    <div className="flex h-dvh w-full overflow-hidden bg-[var(--bg-canvas)] text-[var(--text-primary)]">
       <Sidebar />
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
         <TopBar />
@@ -17,7 +17,7 @@ export function MainLayout() {
             key={location.pathname}
             initial={{ opacity: 0.92, y: 4 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
+            transition={{ duration: 0.16, ease: [0.23, 1, 0.32, 1] }}
             className="mx-auto max-w-[1440px]"
           >
             <Outlet />
